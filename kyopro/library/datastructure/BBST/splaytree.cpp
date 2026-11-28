@@ -1,4 +1,9 @@
-﻿template<typename T, typename F>
+﻿/*
+* @title splay tree (WIP)
+* @docs kyopro/docs/splaytree.md
+*/
+
+template<typename T, typename F>
 struct splaytree {
 
 	const F f;

@@ -141,49 +141,49 @@ struct lazysegtree {
 		return f(l, r);
 	}
 
-	////[start, end) について、[l, r) を調べながら k 番目が check を満たすか二分探索 最後が true なら left, false なら right fの逆演算
-	//template<typename C, typename FT>
-	//int find(const int start, const int end, int l, int r, int k, const C check, T& checknum, const bool b, const FT revf) {
-	//	//cerr << checknum << '\n';
-	//	//範囲外またはそこがすでに満たさないとき
-	//	//cerr << k << ',' << checknum << '\n';
-	//	if (start <= l && r <= end && !check(seg[k], checknum)) {
-	//		checknum = revf(checknum, seg[k]);
-	//		return -1;
-	//	}
-	//	if ((r <= start || l >= end)) {
-	//		return -1;
-	//	}
-	//	//既に葉
-	//	if (k >= siz) {
-	//		return k - siz;
-	//	}
-	//	int res;
-	//	if (b) {
-	//		//左側を調べる
-	//		res = find< C, FT >(start, end, l, ((l + r) >> 1), (k << 1) + 1, check, checknum, b, revf);
-	//		//左側が適してたらそれが答え
-	//		if (res != -1)return (res);
-	//		return find< C, FT >(start, end, ((l + r) >> 1), r, (k << 1) + 2, check, checknum, b, revf);
-	//	}
-	//	else {
-	//		//右側を調べる
-	//		res = find< C, FT >(start, end, ((l + r) >> 1), r, (k << 1) + 2, check, checknum, b, revf);
-	//		//右側が適してたらそれが答え
-	//		if (res != -1)return (res);
-	//		return find< C, FT >(start, end, l, ((l + r) >> 1), (k << 1) + 1, check, checknum, b, revf);
-	//	}
-	//}
+	//[start, end) を左から走査し、最初に条件を満たす添字を返す
+	template<typename C, typename FT>
+	int find_left(int start, int end, const C& check, T checknum, const FT& revf) {
+		if (start >= end) return -1;
+		return find(start, end, 0, siz + 1, 0, check, checknum, true, revf);
+	}
 
-	//template<typename C, typename FT>
-	//int find_left(int start, int end, const C check, T checknum, FT revf) {
-	//	return find< C, FT >(start, end, 0, siz + 1, 0, check, checknum, true, revf);
-	//}
+	//[start, end) を右から走査し、最初に条件を満たす添字を返す
+	template<typename C, typename FT>
+	int find_right(int start, int end, const C& check, T checknum, const FT& revf) {
+		if (start >= end) return -1;
+		return find(start, end, 0, siz + 1, 0, check, checknum, false, revf);
+	}
 
-	//template<typename C, typename FT>
-	//int find_right(int start, int end, const C check, T checknum, FT revf) {
-	//	return find< C, FT >(start, end, 0, siz + 1, 0, check, checknum, false, revf);
-	//}
+private:
+	//区間全体を飛ばせるときは、探索に使う値だけを更新する
+	template<typename C, typename FT>
+	int find(int start, int end, int l, int r, int k, const C& check,
+	         T& checknum, bool from_left, const FT& revf) {
+		if (r <= start || end <= l) return -1;
+
+		if (start <= l && r <= end) {
+			T value = merge(k);
+			if (!check(value, checknum)) {
+				checknum = revf(checknum, value);
+				return -1;
+			}
+			if (k >= siz) return l;
+		}
+
+		//子の集約値を調べる前に、親の遅延更新を伝える
+		eval(k);
+		int mid = l + (r - l) / 2;
+		int left = 2 * k + 1, right = left + 1;
+		if (from_left) {
+			int result = find(start, end, l, mid, left, check, checknum, from_left, revf);
+			if (result != -1) return result;
+			return find(start, end, mid, r, right, check, checknum, from_left, revf);
+		}
+		int result = find(start, end, mid, r, right, check, checknum, from_left, revf);
+		if (result != -1) return result;
+		return find(start, end, l, mid, left, check, checknum, from_left, revf);
+	}
 
 };
 

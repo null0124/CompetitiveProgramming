@@ -1,6 +1,6 @@
 ﻿/*
 * @title warshallfloyd
-* @docs kyopro/docs/warshallfloyd.md
+* @docs kyopro/docs/floydwarshall.md
 */
 
 //ワーシャルフロイド
